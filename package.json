@@ -1,0 +1,9 @@
+{
+  "name": "meeting-timer",
+  "private": true,
+  "description": "Static meeting timer for GitHub Pages. No build step; tests use node --test.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

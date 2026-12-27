@@ -1,0 +1,251 @@
+/* Meeting Timer. One stylesheet for the page, the small window and the
+   Windows app's compact mode. */
+
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface-2: #1f2630;
+  --line: #2b3440;
+  --text: #e9eef4;
+  --muted: #8d99a8;
+  --ok: #3ccf8e;
+  --warn: #f5b83d;
+  --critical: #ff5a52;
+  --over-bg: #2b1012;
+  --phase: var(--ok);
+  --radius: 14px;
+  color-scheme: dark;
+  font-family: Inter, "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--text); -webkit-tap-highlight-color: transparent; }
+
+body[data-phase="warn"] { --phase: var(--warn); }
+body[data-phase="critical"] { --phase: var(--critical); }
+body[data-phase="over"] { --phase: var(--critical); }
+body.over { background: var(--over-bg); }
+
+/* Alerts make the whole screen pulse, so they're seen even on silent. */
+body.flash { animation: pulse 0.5s ease-out 3; }
+body.flash.strong { animation: pulse-strong 0.7s ease-out 4; }
+@keyframes pulse { from { background-color: color-mix(in srgb, var(--phase) 35%, var(--bg)); } }
+@keyframes pulse-strong { from { background-color: color-mix(in srgb, var(--phase) 70%, var(--bg)); } }
+@keyframes blink { 50% { opacity: 0.25; } }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+button {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 20px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+button:hover { border-color: var(--muted); }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--ok); outline-offset: 2px; }
+input { font: inherit; color: var(--text); }
+
+/* ---------- Page frame ---------- */
+
+.app {
+  min-height: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: max(14px, env(safe-area-inset-top)) 18px max(14px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.top { display: flex; align-items: center; justify-content: space-between; }
+.brand { font-weight: 600; color: var(--muted); letter-spacing: 0.01em; }
+.tools { display: flex; gap: 6px; }
+.tool { padding: 8px; width: 42px; height: 42px; display: grid; place-items: center; background: transparent; border-color: transparent; }
+.tool:hover { background: var(--surface-2); }
+.tool svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tool svg .fill { fill: currentColor; stroke: none; }
+.tool svg .i-speaker { fill: currentColor; }
+#mute .i-off, #mute[aria-pressed="true"] .i-on { display: none; }
+#mute[aria-pressed="true"] .i-off { display: inline; }
+#mute[aria-pressed="true"] { color: var(--critical); }
+
+.keys { margin-top: auto; text-align: center; font-size: 0.8rem; color: var(--muted); }
+@media (hover: none) { .keys { display: none; } }
+
+/* ---------- Setup ---------- */
+
+body:not([data-view="setup"]) .setup { display: none; }
+.setup { width: min(100%, 560px); margin: 4vh auto 0; display: flex; flex-direction: column; gap: 16px; }
+body[data-kind="daily"] [data-for="meeting"], body[data-kind="meeting"] [data-for="daily"] { display: none; }
+
+.kinds { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; gap: 4px; background: var(--surface); border-radius: 14px; border: 1px solid var(--line); }
+.kinds button { border: 0; background: transparent; color: var(--muted); font-weight: 600; padding: 10px; }
+.kinds button[aria-checked="true"] { background: var(--surface-2); color: var(--text); box-shadow: 0 1px 0 #0006; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+.steppers { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.stepper { display: flex; flex-direction: column; gap: 8px; }
+.stepper label { font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.stepper-row { display: grid; grid-template-columns: 52px 1fr 52px; align-items: center; gap: 6px; }
+.stepper-row button { height: 52px; padding: 0; font-size: 1.6rem; line-height: 1; }
+.stepper-row input {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-size: 2.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 0;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.stepper-row input:focus { border-bottom-color: var(--ok); outline: none; }
+.stepper-row input::-webkit-inner-spin-button, .stepper-row input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+.plan { margin: 0; color: var(--muted); font-size: 1.05rem; line-height: 1.4; }
+.plan strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.plan.bad, .plan.bad strong { color: var(--warn); }
+
+.lengths { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.lengths button { padding: 10px 4px; background: var(--bg); }
+.lengths button[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); }
+
+.start {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #04150d;
+  font-weight: 700;
+  font-size: 1.25rem;
+  padding: 18px;
+  border-radius: 16px;
+}
+.start:hover { background: color-mix(in srgb, var(--ok) 88%, white); border-color: transparent; }
+
+.options { color: var(--muted); }
+.options summary { cursor: pointer; padding: 6px 2px; width: max-content; }
+.option-grid { display: grid; gap: 14px; padding: 12px 2px 4px; }
+.option-grid label { display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; }
+.option-grid input[type="number"], .option-grid input[type="text"] {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  max-width: 14em;
+}
+.option-grid label.check { flex-direction: row; align-items: center; gap: 10px; }
+.option-grid input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--ok); }
+.quiet { justify-self: start; background: transparent; padding: 8px 14px; }
+
+/* ---------- Running ---------- */
+
+body:not([data-view="run"]) .run, body.away .run { display: none; }
+.run { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
+
+.run-label { font-size: clamp(1.1rem, 3.4vw, 1.8rem); color: var(--muted); font-weight: 500; }
+body.wrapping .run-label, body.over .run-label { color: var(--phase); font-weight: 700; font-size: clamp(1.6rem, 5vw, 3rem); }
+
+.clock {
+  /* Fills the width on a phone held upright and the height when it's sideways. */
+  font-size: clamp(4.5rem, min(25vw, 42vh), 19rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+  color: var(--phase);
+  transition: color 0.4s;
+}
+body.final .clock, body.mini-window.final .mini-clock { color: var(--critical); animation: blink 1s steps(1, end) infinite; }
+
+.bar { width: min(100%, 720px); height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.bar i, .mini-bar i { display: block; height: 100%; width: 0; background: var(--phase); transition: width 0.25s linear, background-color 0.4s; }
+
+.run-line { font-size: clamp(1rem, 2.6vw, 1.35rem); color: var(--muted); font-variant-numeric: tabular-nums; min-height: 1.4em; }
+.cue { font-size: clamp(1.2rem, 3.6vw, 2rem); font-weight: 700; color: var(--phase); min-height: 1.4em; }
+
+.chips { list-style: none; padding: 0; margin: 4px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 760px; }
+.chips li {
+  display: flex; gap: 6px; align-items: baseline;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+.chips li.current { color: var(--text); border-color: var(--phase); font-weight: 700; }
+.chips li.done { color: var(--text); }
+.chips li.done .took { color: var(--ok); }
+.chips li.done.over .took { color: var(--critical); }
+.chips li.skipped { opacity: 0.45; text-decoration: line-through; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 8px; }
+.controls button { min-width: 110px; font-size: 1.1rem; }
+.controls .next { background: var(--ok); border-color: var(--ok); color: #04150d; font-weight: 700; min-width: 180px; }
+#end.armed { border-color: var(--critical); color: var(--critical); }
+
+.away { margin: auto; text-align: center; color: var(--muted); display: flex; flex-direction: column; gap: 12px; align-items: center; }
+
+/* Phones: Next person becomes one big button along the bottom. */
+@media (max-width: 560px) {
+  .app { gap: 12px; padding-left: 14px; padding-right: 14px; }
+  .setup { margin-top: 0; }
+  .card { padding: 16px; }
+  .lengths { grid-template-columns: repeat(2, 1fr); }
+  .run-label { margin-top: auto; }
+  .clock { font-size: clamp(4.5rem, min(31vw, 40vh), 19rem); }
+  .controls { margin-top: auto; width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .controls button { min-width: 0; padding: 12px 6px; font-size: 1rem; }
+  .controls .next { grid-column: 1 / -1; order: -1; padding: 22px; font-size: 1.4rem; border-radius: 18px; }
+  body[data-view="run"] .app { height: 100%; }
+}
+
+/* Phones on their side: keep the running timer on one screen. */
+@media (max-height: 500px) and (orientation: landscape) {
+  body[data-view="run"] .top { display: none; }
+  .run { gap: 4px; }
+  .run-label { margin-top: 0; }
+  .clock { font-size: clamp(3rem, 40vh, 19rem); }
+  .chips li { padding: 2px 8px; font-size: 0.85rem; }
+  .controls { margin-top: 4px; display: flex; flex-wrap: nowrap; width: auto; }
+  .controls .next { padding: 10px 24px; font-size: 1.1rem; order: 0; }
+}
+
+/* ---------- Small window ---------- */
+
+/* In the browser's small window and in the Windows app's compact mode. */
+.mini {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 10px;
+  text-align: center;
+  overflow: hidden;
+}
+.mini-label { font-size: clamp(0.8rem, 5.5vw, 1.1rem); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.mini-clock { font-size: clamp(2.4rem, min(28vw, 34vh), 11rem); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--phase); }
+.mini-bar { width: 100%; height: 5px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.mini-line { font-size: clamp(0.8rem, 5vw, 1.1rem); font-weight: 600; color: var(--phase); min-height: 1.3em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.mini-controls { display: flex; gap: 6px; margin-top: 2px; }
+.mini-controls button { padding: 5px 12px; font-size: 0.9rem; border-radius: 9px; }
+.mini-controls .next { background: var(--ok); border-color: var(--ok); color: #04150d; font-weight: 700; }
+
+body.mini-window { overflow: hidden; }
+body.mini-window.over { background: var(--over-bg); }
+
+/* Windows app compact mode: the whole app window is the small window. */
+body.compact .app { display: none; }
+body.compact.final .mini-clock { color: var(--critical); animation: blink 1s steps(1, end) infinite; }
