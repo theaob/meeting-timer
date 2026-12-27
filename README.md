@@ -1,124 +1,135 @@
 # Meeting Timer
 
-A countdown timer that helps meetings end on time. It runs entirely in the
-browser with nothing to install, so it works on a laptop or on a meeting-room
-screen.
+A countdown for dailies and longer meetings. Everyone gets a turn, a
+"Wrapping up" notice comes near the end, and an alarm sounds when time is up.
+It runs in the browser with nothing to install, on a laptop, a meeting-room
+screen or a phone on the table. There is also a small Windows app.
 
-## Use it
+**Live:** https://theaob.github.io/meeting-timer/
 
-Open `index.html` in any modern browser (double-clicking the file works), or
-serve the folder from any static host such as GitHub Pages.
+## A daily
 
-1. Pick a preset (**Daily · 15**, 30, 45 or 60 min) or type any length.
-2. For a daily, enter how many people will speak.
-3. Press **Start**. The setup panel hides so the clock fills the screen.
-4. Press **Next speaker** (or `N`) at each handover.
+1. Choose **Daily**, set the number of people (and the length, 15 minutes by
+   default).
+2. The setup shows what everyone gets. For a 15-minute daily with 2 minutes
+   kept for wrap-up, 10 people get 1:18 each, 9 get 1:26 and 8 get 1:37.
+3. Press **Start**, then **Next person** (or `N`) at each handover.
 
-For a Skype or other video call, the person running the meeting opens the
-timer and shares their screen with "share computer sound" turned on, so
-everyone sees the clock and hears the alerts.
+During each turn:
 
-## What it does
+- halfway through, a soft chime plays and **Wrap up** is shown;
+- in the last 20 seconds the clock turns red and blinks, with a short beep;
+- when the turn is up, a chime plays and the clock counts the extra time
+  (`+0:12`) until someone presses Next.
 
-- **Speaker turns**: each person gets their own countdown, either a fixed
-  time or an even share of the meeting after setting aside the wrap-up time.
-  As soon as you enter the number of people, the setup shows each person's
-  time and when wrap-up will start (for a 15 minute daily with a 2 minute
-  wrap-up: 10 people get 1:18 each, 9 get 1:26, 8 get 1:37). Halfway through
-  a turn a soft chime plays and "Wrap up" is shown. In the last 20 seconds
-  the time turns red and flashes, with a short beep, and a chime plays when
-  the turn is up; "Next speaker" is
-  announced at handover. A row of numbered chips shows how long each turn
-  took, in red if it went over.
-- **Wrapping up**: with speaker turns, wrap-up starts when the planned turns
-  run out, or earlier if the last speaker finishes early. Without speaker
-  turns it starts at a set time before the end (default 5 minutes for longer
-  meetings). A distinct sound plays, "Wrapping up" is shown and spoken, and
-  turns that didn't happen are marked as skipped.
-- **Reminders**: at each reminder the timer plays a chime, flashes the screen
-  and shows how much time is left. The final reminder chimes the most.
-- **Time's up**: a louder alarm plays and the clock turns red and keeps
-  counting overtime (`+1:23`), with an optional beep for every extra minute.
-- **Colours**: green while on track, amber after the first reminder, orange
-  after the last one, red in overtime.
-- **+1 min** gives the current speaker another minute, or extends the
-  meeting when there is no speaker turn; reminders that are ahead again re-arm.
-- **Keeps the screen awake** while running (where the browser supports it),
-  and the browser tab title shows the remaining time.
-- Settings are remembered in the browser between visits.
+Wrap-up starts when the planned turns run out, or as soon as the last person
+finishes. If the turns run long, wrap-up starts on time anyway and the
+people who didn't get a turn are crossed out. The row of numbered chips
+shows how long each turn took, in red if it went over.
 
-Sounds are generated with the Web Audio API and announcements use the
-browser's built-in speech (they can be turned off). Browsers only allow audio after
-a click or key press, so the sound is unlocked when you press **Start**; use
-**Test sound** to check the room's volume beforehand.
+## A longer meeting
 
-## Small window for meetings
+Choose **Meeting** and a length (30, 45, 60 or 90 minutes, or any number).
+"Wrapping up" is shown and spoken 5 minutes before the end by default.
 
-On a laptop or desktop, the **⧉** button (or `P`) moves the clock into a
-small window showing the time left, the reminders and the controls. In
-Chrome and Edge it floats above every other window, so it stays visible
-while you share your screen or present. Other browsers open it as a normal
-small popup that can end up behind other windows. Close it, or press
-**Bring it back**, to return the clock to the main page. Phones don't show
-the button. Reset and +1 min are hidden in the small window to keep it minimal; `R`
-still resets.
+## For both
 
-When sharing on a call, share a single window (your slides or app) if only
-you should see the timer, or the whole screen if everyone should.
+- **Reminders** (5 and 1 minutes left by default) chime and flash the
+  screen. The last one chimes the most.
+- **Time's up**: a louder alarm, a red screen, and a counter of how far over
+  the meeting is, with a beep for every extra minute (can be turned off).
+- **+1 min** gives the person speaking another minute, or the meeting when
+  nobody is.
+- **End** needs two taps, so a stray tap doesn't throw a meeting away.
+- Spoken announcements ("Next speaker", "Wrapping up", "Time's up") can be
+  turned off under **Options**. **Test sound** checks the room's volume.
+- The screen stays on while the timer runs, and the browser tab shows the
+  time left.
+- Settings are remembered in the browser.
+
+On a Skype or other video call, the person running the meeting shares their
+screen with "share computer sound" turned on, so everyone sees the clock and
+hears the alerts.
+
+## Small window
+
+On a laptop or desktop, the small-window button (or `P`) moves the timer into
+a small window with only the time left, the cue and **Pause / Next**. In
+Chrome and Edge it floats above every other window, so it stays visible while
+you share your screen or present. Other browsers open it as a normal popup.
+Close it, or press ⤢, to go back. It has no +1 min or End buttons, to keep
+it small.
+
+To keep the timer to yourself on a call, share one window (your slides)
+rather than the whole screen.
 
 ## Windows app
 
-`desktop/` wraps the same page in a small Electron app for Windows. It
-builds a single portable `MeetingTimer-<version>.exe` that needs no install.
-In the app, pressing **Start** shrinks the window into a compact timer in
-the top-right corner that stays above every other window, including
-full-screen slide shows; **⤢** brings it back, and **⧉** (or `P`) shrinks it
-again. The countdown and alerts keep
-running while the window is minimised or covered.
+`desktop/` is a small Electron app that shows the same page. When you press
+**Start**, the window shrinks into the small layout in the top-right corner
+and stays above every other window, including full-screen slide shows. ⤢
+brings it back to full size and `P` shrinks it again. The timer and alerts
+keep running while the window is minimised or covered.
 
-The **Windows app** workflow builds the `.exe` on every push and pull
-request (download it from the run's artifacts) and attaches it to a GitHub
-release when a `v*` tag is pushed. To build it yourself on Windows:
+The **Windows app** workflow builds a portable `MeetingTimer-<version>.exe`
+(no install needed) on every push and pull request; download it from the
+run's artifacts. Pushing a `v*` tag also attaches it to a GitHub release.
+The `.exe` isn't code-signed, so Windows SmartScreen warns the first time:
+choose **More info → Run anyway**.
+
+To run or build it yourself:
 
 ```sh
 cd desktop
 npm ci
-npm run dist   # writes dist/MeetingTimer-<version>.exe
+npm start      # run it
+npm run dist   # on Windows: writes dist/MeetingTimer-<version>.exe
 ```
-
-The `.exe` isn't code-signed, so Windows SmartScreen shows a warning the
-first time; choose **More info → Run anyway**.
 
 ## On a phone
 
-For face-to-face dailies the timer can run on one phone in the middle of
-the table. Open the link and use "Add to Home Screen" to get an app icon
-that opens full screen. While a daily runs, **Next speaker** becomes a big
-button across the bottom of the screen.
+Open the link and use **Add to Home Screen** for an icon that opens full
+screen. While a daily runs, **Next person** is a big button along the
+bottom.
 
-- **iPhone silent switch**: the page asks Safari to treat it as media
-  playback (Safari 17 and later), which should let the alerts sound even
-  when the phone is on silent. Older iOS versions may stay silent, so press
-  **Test sound** once with the switch on to check.
-- **Vibration**: Android phones also vibrate on every alert, even when the
-  timer is muted. iPhones don't let web pages vibrate.
-- **Visual alerts**: the end of a turn, "Wrapping up" and time's up make the
-  whole screen pulse, so they're noticed even without sound.
+- **iPhone on silent**: the page asks Safari to treat it as media playback
+  (Safari 17 and later), which should let the alerts sound with the silent
+  switch on. Press **Test sound** once to check.
+- **Vibration**: Android phones also vibrate on every alert, even when
+  muted. iPhones don't let web pages vibrate.
+- Turn ends, wrap-up and time's up make the whole screen pulse, so they are
+  noticed without sound too.
 
 ## Keyboard
 
-| Key   | Action           |
-| ----- | ---------------- |
-| Space | Start / pause    |
-| N     | Next speaker     |
-| R     | Reset            |
-| F     | Full screen      |
-| M     | Mute / unmute    |
-| P     | Small window     |
+| Key         | Action                |
+| ----------- | --------------------- |
+| Space       | Start / pause         |
+| N or →      | Next person           |
+| P           | Small window          |
+| F           | Full screen           |
+| M           | Mute                  |
+| R           | End the meeting       |
 
-## Development
+## How it's built
 
-The timer logic lives in `timer-core.js` and has unit tests:
+Plain HTML, CSS and JavaScript modules, with no build step, served as-is by
+GitHub Pages. Opening `index.html` straight from disk doesn't work (browsers
+don't load modules from `file://`); serve the folder instead, for example
+with `python3 -m http.server`.
+
+| File               | What it does                                               |
+| ------------------ | ---------------------------------------------------------- |
+| `src/engine.js`    | How a meeting runs: turns, wrap-up, reminders, overtime. No DOM. |
+| `src/describe.js`  | The words on screen for a moment of the meeting.           |
+| `src/settings.js`  | Settings saved in the browser, and the meeting they describe. |
+| `src/format.js`    | Clock and text formatting.                                 |
+| `src/sound.js`     | Tones, spoken announcements and vibration.                 |
+| `src/mini.js`      | The small window and the Windows app's compact mode.       |
+| `src/app.js`       | Connects all of the above to the page.                     |
+| `desktop/`         | The Windows app.                                           |
+
+Tests drive whole meetings through the engine, a second at a time:
 
 ```sh
 node --test

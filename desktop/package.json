@@ -1,14 +1,13 @@
 {
   "name": "meeting-timer-desktop",
   "productName": "Meeting Timer",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Meeting timer with speaker turns, wrap-up notice and an always-on-top compact mode",
   "private": true,
   "main": "main.js",
   "scripts": {
-    "copy-web": "node copy-web.js",
-    "start": "npm run copy-web && electron .",
-    "dist": "npm run copy-web && electron-builder --win portable --publish never"
+    "start": "electron .",
+    "dist": "electron-builder --win portable --publish never"
   },
   "devDependencies": {
     "electron": "44.7.0",
@@ -17,11 +16,29 @@
   "build": {
     "appId": "io.github.theaob.meetingtimer",
     "productName": "Meeting Timer",
-    "files": ["main.js", "preload.js", "app/**/*"],
-    "directories": { "output": "dist", "buildResources": "build" },
+    "files": [
+      "main.js",
+      "preload.js"
+    ],
+    "extraResources": [
+      {
+        "from": "..",
+        "to": "web",
+        "filter": [
+          "index.html",
+          "styles.css",
+          "manifest.webmanifest",
+          "src/**/*",
+          "icons/**/*"
+        ]
+      }
+    ],
+    "directories": {
+      "output": "dist"
+    },
     "win": {
       "target": "portable",
-      "icon": "build/icon.png",
+      "icon": "../icons/icon-512.png",
       "artifactName": "MeetingTimer-${version}.exe"
     }
   }
